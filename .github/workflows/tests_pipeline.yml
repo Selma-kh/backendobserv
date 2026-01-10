@@ -1,0 +1,141 @@
+name: CI - Docker Compose + Pytest
+
+on:
+  push:
+    branches:
+      - "*"
+  pull_request:
+    branches:
+      - "*"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+
+      - name: Install Docker Compose
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y docker-compose
+          docker compose version
+
+
+      - name: Build and start services
+        run: docker-compose --env-file .env.example up -d --build
+
+      - name: Rename .env.example to .env
+        run: |
+          ls -lha
+          mv .env.example .env
+
+
+      - name: Wait for backend-api to be healthy
+        run: |
+          echo "Waiting for backend-api to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=backend-api" | grep -q healthy; do
+              echo "backend-api not healthy yet..."
+              sleep 2
+              docker ps --filter name=backend-api
+              docker logs backend-api
+            done
+          '
+          echo "backend-api is healthy"
+
+
+      - name: Wait for postgres to be healthy
+        run: |
+          echo "Waiting for postgres to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=postgres" | grep -q healthy; do
+              echo "postgres not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "postgres is healthy"
+
+
+      - name: Wait for pgadmin to be healthy
+        run: |
+          echo "Waiting for pgadmin to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=pgadmin" | grep -q healthy; do
+              echo "pgadmin not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "pgadmin is healthy"
+
+
+      - name: Wait for loki to be healthy
+        run: |
+          echo "Waiting for loki to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=loki" | grep -q healthy; do
+              echo "loki not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "loki is healthy"
+
+
+      - name: Wait for tempo to be healthy
+        run: |
+          echo "Waiting for tempo to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=tempo" | grep -q healthy; do
+              echo "tempo not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "tempo is healthy"
+
+
+      - name: Wait for grafana to be healthy
+        run: |
+          echo "Waiting for grafana to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=grafana" | grep -q healthy; do
+              echo "grafana not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "grafana is healthy"
+
+
+      - name: Wait for prometheus to be healthy
+        run: |
+          echo "Waiting for prometheus to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=prometheus" | grep -q healthy; do
+              echo "prometheus not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "prometheus is healthy"
+
+
+      - name: Wait for bytebase to be healthy
+        run: |
+          echo "Waiting for bytebase to be healthy..."
+          timeout 150 bash -c '
+            until docker ps --filter "name=bytebase" | grep -q healthy; do
+              echo "bytebase not healthy yet..."
+              sleep 2
+            done
+          '
+          echo "bytebase is healthy"
+
+          
+      - name: Run tests inside backend container
+        run: |
+          docker exec backend-api pytest
+
+          
+      - name: Shut down Docker services
+        if: always()
+        run: docker-compose down -v

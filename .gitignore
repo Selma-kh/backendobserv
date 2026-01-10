@@ -1,0 +1,137 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# bin directories
+bin/
+
+# C extensions
+*.so
+
+# Loki wal
+loki_wal/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# FastAPI / general Python project
+.env
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# VS Code settings
+.vscode/
+
+# PyCharm settings
+.idea/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# Profiling data
+.prof
+
+# pytest
+.cache/
+.pytest_cache/
+
+# Alembic migrations - ignore .pyc and __pycache__ inside migration folders
+alembic/versions/__pycache__/
+alembic/versions/*.pyc
+
+# SQLAlchemy - ignore compiled cache if any (rare)
+*.db
+
+# InfluxDB client - no specific files to ignore, but exclude data folders if any
+
+# psycopg2 - no specific ignore, but exclude .pgpass if present
+.pgpass
+
+# Logs
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# Docker-related files
+docker-compose.override.yml
+.env.docker
+
+# Ignore coverage reports
+.coverage
+coverage.xml
+*.cover
+
+# PyCharm project files
+.idea/
+
+# Mac system files
+.DS_Store
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Ignore secrets (if any)
+secrets.json
+*.swp
+
+# Ignore logs folder
+log/
