@@ -3,15 +3,19 @@ services:
   backend:
     build:
       context: .
-      dockerfile: Dockerfile
-    image: ${BACKEND_IMAGE:-backend-api:latest}
+      dockerfile: Dockerfile.dev
+    image: ${BACKEND_IMAGE:-backend-api:dev}
     container_name: backend-api
     # env_file:
     #   - .env.pipeline
     volumes:
       - .:/app
+      - /app/node_modules  # Exclut node_modules du volume pour éviter les conflits
     ports:
-      - "${EXTERNAL_BACKEND_PORT}:${INTERNAL_BACKEND_PORT}"
+      - "${EXTERNAL_BACKEND_PORT:-3000}:${INTERNAL_BACKEND_PORT:-3000}"
+    environment:
+      - PORT=${INTERNAL_BACKEND_PORT:-3000}
+      - NODE_ENV=development
     depends_on:
       postgres:
         condition: service_healthy
@@ -23,7 +27,7 @@ services:
       - backend-network
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:${INTERNAL_BACKEND_PORT}/health/server"]
+      test: ["CMD", "curl", "-f", "http://localhost:${INTERNAL_BACKEND_PORT:-3000}/"]
       interval: 5s
       timeout: 3s
       retries: 5

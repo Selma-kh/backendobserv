@@ -1,15 +1,38 @@
-FROM python:3.11-slim
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy source code
 COPY . .
 
-# Install curl for healthcheck use
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+# Build the application
+RUN npm run build
 
-RUN pip install -r requirements.txt
+# Production stage
+FROM node:20-alpine AS production
 
-RUN chmod +x scripts/entrypoint.sh
+WORKDIR /app
 
-# ENTRYPOINT ["./scripts/entrypoint.sh"]
-ENTRYPOINT ["sh", "-c", "alembic upgrade head && python run.py"]
+# Copy package files
+COPY package*.json ./
+
+# Install only production dependencies
+RUN npm ci --only=production
+
+# Copy built application from builder stage
+COPY --from=builder /app/dist ./dist
+
+# Install curl for healthcheck
+RUN apk add --no-cache curl
+
+# Expose port
+EXPOSE 3000
+
+# Start the application
+CMD ["node", "dist/main"]
